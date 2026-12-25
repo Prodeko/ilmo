@@ -24,7 +24,7 @@ runs:
       shell: bash
       run: |
         for _ in $(seq 1 60); do
-          if docker exec postgres pg_isready -h localhost; then
+          if docker exec postgres pg_isready -h localhost -U postgres; then
             exit 0
           fi
           sleep 1
