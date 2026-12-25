@@ -21,24 +21,14 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
@@ -122,6 +112,10 @@ jobs:
           tail -300 /tmp/worker.log 2>/dev/null || echo "(no worker log)"
           echo "::endgroup::"
 
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
+
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         if: failure()
@@ -149,24 +143,14 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
@@ -216,6 +200,10 @@ jobs:
           tail -300 /tmp/server.log 2>/dev/null || echo "(no server log)"
           echo "::endgroup::"
 
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
+
       - name: Upload screenshots
         uses: actions/upload-artifact@v7
         if: failure()
@@ -243,32 +231,22 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
 
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
 
       - name: Start Keycloak
-        # Not a service container like redis and postgres above: services are
-        # created before the checkout step runs, so the realm fixture that has
-        # to be mounted into the container does not exist yet at that point.
+        # Not a service container like redis above: services are created before
+        # the checkout step runs, so the realm fixture that has to be mounted
+        # into the container does not exist yet at that point.
         run: |
           docker run -d --name keycloak -p 8080:8080 \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
@@ -333,6 +311,10 @@ jobs:
           echo "::group::keycloak log (tail 300)"
           docker logs --tail 300 keycloak 2>&1 || echo "(no keycloak log)"
           echo "::endgroup::"
+
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v7

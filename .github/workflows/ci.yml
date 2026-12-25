@@ -27,24 +27,14 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
@@ -70,6 +60,10 @@ jobs:
       - name: Depcheck
         run: pnpm depcheck
 
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
+
   test:
     name: Unit tests
     runs-on: ubuntu-latest
@@ -83,24 +77,14 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
@@ -114,9 +98,13 @@ jobs:
         run: pnpm build
 
       - name: Test
-        # --runInBand: debezium/postgres has a single replication slot,
-        # so parallel jest workers race on it.
+        # --runInBand: the test files share one database and each one clears it
+        # first, so parallel jest workers delete each other's rows.
         run: pnpm test --ci --runInBand
+
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
 
   docker:
     name: Production Docker build
@@ -131,24 +119,14 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      postgres:
-        image: debezium/postgres:14
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/node-and-cache
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
 
       - name: Install pg_dump
         uses: ./.github/actions/install-pg-dump
@@ -218,6 +196,10 @@ jobs:
           echo "::group::ilmo-worker logs"
           docker logs ilmo-worker || true
           echo "::endgroup::"
+
+      - name: Dump Postgres log
+        if: always()
+        run: docker logs postgres
 
       - name: Tear down containers
         if: always()

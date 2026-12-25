@@ -1,5 +1,5 @@
 name: Install pg_dump
-description: Installs the pg_dump utility (postgresql-client-14) from the PGDG apt repo
+description: Installs the pg_dump utility (postgresql-client-18) from the PGDG apt repo
 
 runs:
   using: composite
@@ -15,4 +15,7 @@ runs:
         echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt/ ${codename}-pgdg main" \
           | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
         sudo apt-get update -qq
-        sudo apt-get install -yqq postgresql-client-14
+        sudo apt-get install -yqq postgresql-client-18
+        # pg_dump on the PATH is Debian's wrapper, which runs the version of the
+        # Postgres cluster that the runner image has installed.
+        echo "PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump" >> "$GITHUB_ENV"
