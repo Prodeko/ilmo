@@ -7,6 +7,8 @@
 - Docker (for db + redis services)
 - PostgreSQL with wal2json — the project ships a Docker image with wal2json
   included, so no host install is needed
+- `pg_dump` 18 on the host — `pnpm setup:db` dumps `data/schema.sql` with it.
+  Set `PG_DUMP` to its path if another version comes first on your `PATH`
 
 ## NOT FOR BEGINNERS
 

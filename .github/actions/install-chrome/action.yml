@@ -1,0 +1,17 @@
+name: Install Chrome
+description: Installs the Chrome version the Cypress specs run in
+
+runs:
+  using: composite
+  steps:
+    - name: Install Chrome
+      # Cypress 10 can't drive every newer Chrome. In 159, which the runner
+      # image has, the page's scripts never load and every spec that needs them
+      # times out.
+      shell: bash
+      run: |
+        version=157.0.8103.78
+        curl -fsSLo /tmp/chrome.deb \
+          "https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${version}-1_amd64.deb"
+        sudo apt-get install -yqq --allow-downgrades /tmp/chrome.deb
+        google-chrome --version
