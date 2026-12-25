@@ -3667,13 +3667,13 @@ CREATE MATERIALIZED VIEW app_hidden.registrations_status_and_position AS
                 END AS status
            FROM cte2
         )
- SELECT cte3.id,
-    cte3.event_id,
-    cte3.quota_id,
-    cte3.status,
+ SELECT id,
+    event_id,
+    quota_id,
+    status,
         CASE
-            WHEN (cte3.status = 'IN_QUOTA'::app_public.registration_status) THEN (row_number() OVER (PARTITION BY cte3.quota_id, cte3.status ORDER BY cte3.created_at))::integer
-            ELSE (row_number() OVER (PARTITION BY cte3.event_id, cte3.status ORDER BY cte3.created_at))::integer
+            WHEN (status = 'IN_QUOTA'::app_public.registration_status) THEN (row_number() OVER (PARTITION BY quota_id, status ORDER BY created_at))::integer
+            ELSE (row_number() OVER (PARTITION BY event_id, status ORDER BY created_at))::integer
         END AS "position"
    FROM cte3
   WITH NO DATA;
@@ -3695,7 +3695,7 @@ CREATE TABLE app_private.registration_secrets (
     registration_token text DEFAULT encode(public.gen_random_bytes(7), 'hex'::text),
     update_token text DEFAULT encode(public.gen_random_bytes(7), 'hex'::text),
     confirmation_email_sent boolean DEFAULT false NOT NULL,
-    received_spot_from_queue_email_sent boolean DEFAULT false NOT NULL,
+    received_spot_from_queue_email_sent boolean DEFAULT false CONSTRAINT registration_secrets_received_spot_from_queue_email_se_not_null NOT NULL,
     registration_id uuid NOT NULL,
     event_id uuid NOT NULL,
     quota_id uuid NOT NULL,
