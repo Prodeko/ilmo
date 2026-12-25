@@ -90,6 +90,9 @@ jobs:
         working-directory: "@app/e2e"
         run: pnpm exec cypress install
 
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
+
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
@@ -184,6 +187,9 @@ jobs:
       - name: Ensure Cypress binary is installed
         working-directory: "@app/e2e"
         run: pnpm exec cypress install
+
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
 
       - name: Cypress run
         uses: cypress-io/github-action@v7
@@ -293,6 +299,9 @@ jobs:
       - name: Ensure Cypress binary is installed
         working-directory: "@app/e2e"
         run: pnpm exec cypress install
+
+      - name: Install Chrome
+        uses: ./.github/actions/install-chrome
 
       - name: Cypress run
         uses: cypress-io/github-action@v7
