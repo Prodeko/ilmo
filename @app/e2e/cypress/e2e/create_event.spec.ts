@@ -229,4 +229,42 @@ context("Create event", () => {
       }
     })
   })
+
+  it("keeps the chosen languages when the page data arrives late", () => {
+    // The form renders from cached data while the page query is in flight.
+    // Hold the response back so that it arrives after the language is changed.
+    cy.intercept("POST", "/graphql", (req) => {
+      if (req.body.operationName === "CreateEventPage") {
+        req.alias = "createEventPageQuery"
+        req.on("response", (res) => {
+          res.setDelay(3000)
+        })
+      }
+    })
+    cy.serverCommand("createTestEventData", {
+      eventSignupUpcoming: true,
+      userIsAdmin: true,
+    })
+    cy.login({
+      username: "testuser",
+      password: "DOESNT MATTER",
+      existingUser: true,
+    })
+
+    cy.getCy("layout-dropdown-user").click()
+    cy.getCy("layout-link-admin").click()
+    cy.getCy("admin-sider-events").click()
+    cy.getCy("admin-sider-create-event").click()
+
+    cy.getCy("eventform-select-language").click()
+    cy.getCy("eventform-select-language-option-en").click()
+    cy.getCy("eventform-input-name-en").should("not.exist")
+
+    // The category options come only from the delayed response
+    cy.wait("@createEventPageQuery")
+    cy.getCy("eventform-select-category-id").click()
+    cy.getCy("eventform-select-category-id-option-0").should("exist")
+    cy.getCy("eventform-input-name-fi").should("exist")
+    cy.getCy("eventform-input-name-en").should("not.exist")
+  })
 })

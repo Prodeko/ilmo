@@ -84,9 +84,12 @@ export const EventForm: React.FC<EventFormProps> = (props) => {
   const { formRedirect, data, initialValues, type, eventId } = props
   const { languages, slug, isDraft: initialIsDraft } = initialValues || {}
   const { supportedLanguages } = data || {}
+  // Every query result has a new supportedLanguages array. Compare the contents
+  // so that a refetch doesn't reset the languages chosen in the form.
+  const languagesKey = supportedLanguages?.join(",")
   const languagesLower = useMemo(
-    () => lowercased(supportedLanguages),
-    [supportedLanguages]
+    () => (languagesKey ? lowercased(languagesKey.split(",")) : undefined),
+    [languagesKey]
   )
   const initialSelectedLanguages = useMemo(
     () => (type === "update" ? languages || {} : languagesLower),
