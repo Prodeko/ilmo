@@ -1,0 +1,47 @@
+name: Start Postgres
+description: Builds docker/postgres and runs it on port 5432
+
+runs:
+  using: composite
+  steps:
+    - name: Build Postgres image
+      shell: bash
+      run: docker build --tag ilmo-postgres docker/postgres
+
+    - name: Start Postgres
+      shell: bash
+      run: |
+        docker run -d --name postgres -p 5432:5432 \
+          -e POSTGRES_USER=postgres \
+          -e POSTGRES_PASSWORD=postgres \
+          -e POSTGRES_DB=postgres \
+          ilmo-postgres
+
+    - name: Wait for Postgres
+      # The entrypoint runs a temporary server while it initialises the data
+      # directory. That one listens only on the Unix socket, so the probe has
+      # to go over TCP.
+      shell: bash
+      run: |
+        for _ in $(seq 1 60); do
+          if docker exec postgres pg_isready -h localhost -U postgres; then
+            exit 0
+          fi
+          sleep 1
+        done
+        echo "postgres never accepted connections"
+        docker logs postgres
+        exit 1
+
+    - name: Check that wal2json decodes changes
+      # The server logs an error and runs without live queries when it can't
+      # create its replication slot, so no test fails on a broken plugin.
+      shell: bash
+      run: |
+        docker exec -i postgres psql -U postgres -v ON_ERROR_STOP=1 -At <<'SQL' | grep '"kind":"insert"'
+        CREATE TABLE wal2json_check (id int PRIMARY KEY);
+        SELECT pg_create_logical_replication_slot('wal2json_check', 'wal2json', true);
+        INSERT INTO wal2json_check VALUES (1);
+        SELECT data FROM pg_logical_slot_get_changes('wal2json_check', NULL, NULL, 'add-tables', 'public.*');
+        DROP TABLE wal2json_check;
+        SQL
