@@ -2,7 +2,7 @@ ARG PORT=5678
 ARG NODE_ENV="production"
 ARG ROOT_URL="http://localhost:${PORT}"
 
-FROM node:20-bookworm-slim
+FROM node:24-bookworm-slim
 
 ENV TZ=Europe/Helsinki
 
