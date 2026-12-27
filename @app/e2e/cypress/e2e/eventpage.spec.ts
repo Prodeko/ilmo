@@ -29,6 +29,26 @@ context("Events page", () => {
     })
   })
 
+  it("renders the event when it arrives before the current user", () => {
+    // The event comes over a websocket and the current user over HTTP, so
+    // either can win. Hold the HTTP response back to let the event win.
+    cy.intercept("POST", "/graphql", (req) => {
+      if (req.body.operationName === "Shared") {
+        req.alias = "sharedQuery"
+        req.on("response", (res) => {
+          res.setDelay(2000)
+        })
+      }
+    })
+    cy.serverCommand("createTestEventData").as("createEventDataResult")
+
+    cy.get("@createEventDataResult").then(({ event }: any) => {
+      cy.visit(`${Cypress.expose("ROOT_URL")}/event/${event.slug}`)
+      cy.wait("@sharedQuery")
+      cy.getCy("eventpage-quotas-link-0").should("not.be.disabled")
+    })
+  })
+
   it("can register to an event multiple times on the same machine", () => {
     // Setup
     cy.serverCommand("createTestEventData").as("createEventDataResult")
