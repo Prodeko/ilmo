@@ -18,7 +18,7 @@ context("Organization page", () => {
     // Assertions
     cy.url().should(
       "equal",
-      Cypress.env("ROOT_URL") + "/admin/organization/test-organization"
+      Cypress.expose("ROOT_URL") + "/admin/organization/test-organization"
     )
   })
 })

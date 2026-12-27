@@ -8,7 +8,7 @@ context("Events page", () => {
   it("can navigate to an event from homepage", () => {
     // Setup
     cy.serverCommand("createTestEventData").as("createEventDataResult")
-    cy.visit(Cypress.env("ROOT_URL"))
+    cy.visit(Cypress.expose("ROOT_URL"))
 
     // Action
     cy.get("@createEventDataResult").then(({ event, quota }: any) => {
@@ -17,7 +17,10 @@ context("Events page", () => {
         .click()
 
       // Assertions
-      cy.url().should("equal", `${Cypress.env("ROOT_URL")}/event/${event.slug}`)
+      cy.url().should(
+        "equal",
+        `${Cypress.expose("ROOT_URL")}/event/${event.slug}`
+      )
       cy.getCy("eventpage-signups-quota-0-table").should("exist")
       cy.getCy("eventpage-quotas-card").should("exist")
 
@@ -40,7 +43,7 @@ context("Events page", () => {
     cy.serverCommand("createTestEventData").as("createEventDataResult")
 
     cy.get("@createEventDataResult").then(({ event }: any) => {
-      cy.visit(`${Cypress.env("ROOT_URL")}/event/${event.slug}`)
+      cy.visit(`${Cypress.expose("ROOT_URL")}/event/${event.slug}`)
       cy.wait("@sharedQuery")
       cy.getCy("eventpage-quotas-link-0").should("not.be.disabled")
     })
@@ -52,14 +55,14 @@ context("Events page", () => {
 
     cy.get("@createEventDataResult").then(({ event, quota }: any) => {
       // Action
-      cy.visit(`${Cypress.env("ROOT_URL")}/event/${event.slug}`)
+      cy.visit(`${Cypress.expose("ROOT_URL")}/event/${event.slug}`)
       cy.get("[data-cy=eventpage-quotas-link-0]", { timeout: 5000 }).should(
         "not.be.disabled"
       )
       cy.getCy("eventpage-quotas-link-0").click()
       cy.url().should(
         "equal",
-        `${Cypress.env("ROOT_URL")}/event/${event.slug}/register/${quota.id}`
+        `${Cypress.expose("ROOT_URL")}/event/${event.slug}/register/${quota.id}`
       )
 
       // Create first registration
@@ -80,7 +83,7 @@ context("Events page", () => {
       cy.getCy("eventpage-quotas-link-0").click()
       cy.url().should(
         "equal",
-        `${Cypress.env("ROOT_URL")}/event/${event.slug}/register/${quota.id}`
+        `${Cypress.expose("ROOT_URL")}/event/${event.slug}/register/${quota.id}`
       )
 
       // Create second registration
@@ -110,7 +113,7 @@ context("Events page", () => {
       openQuotaSize: 2,
       quotaSize: 1,
     }).as("createEventDataResult")
-    cy.visit(Cypress.env("ROOT_URL"))
+    cy.visit(Cypress.expose("ROOT_URL"))
 
     // Action
     cy.get("@createEventDataResult").then(
@@ -137,7 +140,7 @@ context("Events page", () => {
           // Assertions
           cy.url().should(
             "equal",
-            `${Cypress.env("ROOT_URL")}/event/${event.slug}`
+            `${Cypress.expose("ROOT_URL")}/event/${event.slug}`
           )
           cy.getCy("eventpage-signups-quota-0-table").should("exist")
           cy.getCy("eventpage-signups-open-table").should("exist")
@@ -182,14 +185,14 @@ context("Events page", () => {
         existingUser: true,
       })
 
-      cy.visit(Cypress.env("ROOT_URL") + `/event/${event.slug}`)
+      cy.visit(Cypress.expose("ROOT_URL") + `/event/${event.slug}`)
 
       cy.getCy("eventpage-button-admin-link").click()
 
       // Assertions
       cy.url().should(
         "equal",
-        `${Cypress.env("ROOT_URL")}/admin/event/update/${event.id}`
+        `${Cypress.expose("ROOT_URL")}/admin/event/update/${event.id}`
       )
 
       // ... just cypress things
@@ -197,7 +200,10 @@ context("Events page", () => {
       cy.wait(200)
       cy.getCy("admin-button-link-eventpage").click()
 
-      cy.url().should("equal", `${Cypress.env("ROOT_URL")}/event/${event.slug}`)
+      cy.url().should(
+        "equal",
+        `${Cypress.expose("ROOT_URL")}/event/${event.slug}`
+      )
     })
   })
 })

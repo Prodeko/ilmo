@@ -20,7 +20,7 @@ context("Update event", () => {
           existingUser: true,
         })
 
-        cy.visit(Cypress.env("ROOT_URL") + `/admin/event/update/${event.id}`)
+        cy.visit(Cypress.expose("ROOT_URL") + `/admin/event/update/${event.id}`)
         cy.get(".ant-tabs-tab").as("tabs")
 
         // Assertion
@@ -97,18 +97,24 @@ context("Update event", () => {
           .clear()
           .type("Päivitetty testitapahtuma")
         cy.getCy("eventform-switch-highlight").click()
-        cy.getCy("eventform-header-image-upload").attachFile("kitten.jpg")
+        cy.getCy("eventform-header-image-upload").selectFile(
+          "cypress/fixtures/kitten.jpg",
+          { force: true }
+        )
         cy.get(".img-crop-modal button").contains("OK").click()
 
         cy.getCy("eventform-button-submit").click()
 
         // Assertion
-        cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+        cy.url().should(
+          "equal",
+          Cypress.expose("ROOT_URL") + "/admin/event/list"
+        )
         cy.getCy("adminpage-events-open").should(
           "contain",
           "Päivitetty testitapahtuma"
         )
-        cy.visit(Cypress.env("ROOT_URL"))
+        cy.visit(Cypress.expose("ROOT_URL"))
         cy.getCy("homepage-signup-open-events").should(
           "contain",
           "Päivitetty testitapahtuma"
@@ -130,12 +136,12 @@ context("Update event", () => {
         password: "DOESNT MATTER",
         existingUser: true,
       })
-      cy.visit(Cypress.env("ROOT_URL") + `/admin/event/update/${event.id}`)
+      cy.visit(Cypress.expose("ROOT_URL") + `/admin/event/update/${event.id}`)
       cy.getCy("eventform-button-submit").click()
 
       // Assertion
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
-      cy.visit(Cypress.env("ROOT_URL"))
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
+      cy.visit(Cypress.expose("ROOT_URL"))
       cy.getCy("homepage-signup-open-events").should(
         "contain",
         event.name["fi"]
@@ -159,12 +165,12 @@ context("Update event", () => {
 
       // Invalid event id
       cy.visit(
-        Cypress.env("ROOT_URL") +
+        Cypress.expose("ROOT_URL") +
           "/admin/event/update/359befe4-1a63-4f30-b226-b116ee131e90"
       )
     })
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/")
   })
 })

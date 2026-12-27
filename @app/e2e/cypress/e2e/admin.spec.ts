@@ -11,10 +11,10 @@ context("Admin", () => {
       isAdmin: true,
       orgs: [["Test Organization", "test-organization"]],
     })
-    cy.visit(Cypress.env("ROOT_URL") + "/admin")
+    cy.visit(Cypress.expose("ROOT_URL") + "/admin")
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
     cy.getCy("adminpage-events-open").should("be.visible")
   })
 
@@ -23,10 +23,10 @@ context("Admin", () => {
     cy.login({
       verified: true,
     })
-    cy.visit(Cypress.env("ROOT_URL") + "/admin")
+    cy.visit(Cypress.expose("ROOT_URL") + "/admin")
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/")
   })
 
   it("can access admin even if not part of any organization", () => {
@@ -35,10 +35,10 @@ context("Admin", () => {
       verified: true,
       isAdmin: true,
     })
-    cy.visit(Cypress.env("ROOT_URL") + "/admin")
+    cy.visit(Cypress.expose("ROOT_URL") + "/admin")
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
     cy.getCy("adminpage-events-open").should("be.visible")
   })
 })

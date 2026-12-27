@@ -22,12 +22,12 @@ context("Create event category", () => {
 
       cy.getCy("layout-dropdown-user").click()
       cy.getCy("layout-link-admin").click()
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
       cy.getCy("admin-sider-event-categories").click()
       cy.getCy("admin-sider-create-event-category").click()
       cy.url().should(
         "equal",
-        Cypress.env("ROOT_URL") + "/admin/event-category/create"
+        Cypress.expose("ROOT_URL") + "/admin/event-category/create"
       )
 
       // Both languages are selected by default. Click twice to make sure
@@ -55,7 +55,7 @@ context("Create event category", () => {
       // Assertion
       cy.url().should(
         "equal",
-        Cypress.env("ROOT_URL") + "/admin/event-category/list"
+        Cypress.expose("ROOT_URL") + "/admin/event-category/list"
       )
       cy.getCy("adminpage-eventcategories").should("contain", "TESTIKATEGORIA")
       cy.getCy("adminpage-eventcategories")

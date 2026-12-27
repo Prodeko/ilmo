@@ -13,18 +13,12 @@
  * same routes do when the provider is *not* reachable — and therefore has to
  * keep running against a dead port in its own job.
  *
- * Keycloak answers on a second port of localhost, which Cypress counts as a
- * separate origin. `cy.origin()` cannot bridge it on Cypress 10: it keys
- * origins by superdomain, so a block for localhost:8080 is indistinguishable
- * from the app's own and the command rejects itself. The documented fallback
- * for that generation is `chromeWebSecurity: false`, which the `run:sso-live`
- * script passes and this suite therefore depends on. On Cypress 12+ the
- * blocks that touch KEYCLOAK_ORIGIN would move inside `cy.origin()` instead.
+ * Keycloak answers on a second port of localhost, which is a separate origin,
+ * so every command that touches its pages runs inside `cy.origin()`.
  */
 
-const ROOT_URL: string = Cypress.env("ROOT_URL")
-const KEYCLOAK_ORIGIN: string =
-  Cypress.env("KEYCLOAK_ORIGIN") || "http://localhost:8080"
+const ROOT_URL: string = Cypress.expose("ROOT_URL")
+const KEYCLOAK_ORIGIN: string = Cypress.expose("KEYCLOAK_ORIGIN")
 
 const MEMBER = {
   username: "ci-member",
@@ -45,37 +39,49 @@ const ADMIN = {
  * headlessly viable.
  */
 function submitKeycloakForm(username: string, password: string) {
-  cy.get("#username").type(username)
-  cy.get("#password").type(password)
-  cy.get("#kc-login").click()
+  cy.origin(
+    KEYCLOAK_ORIGIN,
+    { args: { username, password } },
+    ({ username, password }) => {
+      cy.get("#username").type(username)
+      cy.get("#password").type(password)
+      cy.get("#kc-login").click()
+    }
+  )
+}
+
+/** Asserts that the browser is on Keycloak and is being asked to log in. */
+function expectKeycloakForm() {
+  cy.origin(KEYCLOAK_ORIGIN, () => {
+    cy.get("#username").should("be.visible")
+  })
 }
 
 /**
- * Navigates the app the way a link would. Once a test's `cy.visit()` has been
- * redirected out to Keycloak, Cypress keeps the test bound to the provider's
- * origin and refuses any further `cy.visit()` back to the app, even though the
- * browser itself is sitting on an app page again. A navigation the page
- * performs on its own is not subject to that check.
+ * Sends the browser to /login from the app page it is on. `cy.visit()` would
+ * follow the redirect to Keycloak and make that the test's own origin, which
+ * `cy.origin()` then refuses to enter.
  */
-function goTo(path: string) {
+function goToLogin() {
   cy.window().then((win) => {
-    win.location.href = ROOT_URL + path
+    win.location.href = ROOT_URL + "/login"
   })
 }
 
 function loginThroughKeycloak(user: typeof MEMBER) {
-  cy.visit(ROOT_URL + "/login")
+  cy.visit(ROOT_URL)
+  goToLogin()
   submitKeycloakForm(user.username, user.password)
   cy.getCy("layout-dropdown-user").should("contain", user.name)
 }
 
 context("SSO login against a live Keycloak", () => {
   it("provisions a user from the id token and signs them in", () => {
-    cy.visit(ROOT_URL + "/login")
+    cy.visit(ROOT_URL)
+    goToLogin()
     // The password form belongs to the local break-glass path; with SSO on,
     // /login hands straight over to the provider.
-    cy.getCy("loginpage-input-username").should("not.exist")
-    cy.url().should("include", KEYCLOAK_ORIGIN)
+    expectKeycloakForm()
 
     submitKeycloakForm(MEMBER.username, MEMBER.password)
 
@@ -103,7 +109,7 @@ context("SSO login against a live Keycloak", () => {
     cy.getCy("layout-dropdown-user").click()
     cy.getCy("layout-link-admin").should("not.exist")
     // Not an admin, so the layout bounces the request back to the front page.
-    goTo("/admin/event/list")
+    cy.visit(ROOT_URL + "/admin/event/list")
     cy.url().should("equal", ROOT_URL + "/")
   })
 
@@ -114,10 +120,10 @@ context("SSO login against a live Keycloak", () => {
     // which is exactly the state that proves the round trip below is silent:
     // the browser goes out to Keycloak and comes back signed in, no form.
     cy.clearCookie("session")
-    goTo("/")
+    cy.visit(ROOT_URL + "/")
     cy.getCy("header-login-button").should("be.visible")
 
-    goTo("/login")
+    goToLogin()
     cy.url().should("equal", ROOT_URL + "/")
     cy.getCy("layout-dropdown-user").should("contain", MEMBER.name)
   })
@@ -128,13 +134,12 @@ context("SSO login against a live Keycloak", () => {
     // GET /logout is the recovery path for a failed logout mutation, so it
     // has to end the provider session too — otherwise /login would sign the
     // next visitor on this browser straight back in.
-    goTo("/logout")
+    cy.visit(ROOT_URL + "/logout")
     cy.url().should("equal", ROOT_URL + "/")
     cy.getCy("header-login-button").should("be.visible")
 
-    goTo("/login")
-    cy.url().should("include", KEYCLOAK_ORIGIN)
-    cy.get("#username").should("be.visible")
+    goToLogin()
+    expectKeycloakForm()
   })
 
   it("ends the keycloak session when the user logs out", () => {
@@ -152,8 +157,7 @@ context("SSO login against a live Keycloak", () => {
 
     // With the provider session gone, the next login has to ask for a password
     // again instead of bouncing straight back.
-    goTo("/login")
-    cy.url().should("include", KEYCLOAK_ORIGIN)
-    cy.get("#username").should("be.visible")
+    goToLogin()
+    expectKeycloakForm()
   })
 })

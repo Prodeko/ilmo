@@ -22,9 +22,9 @@ context("Manage admin users", () => {
 
       cy.getCy("layout-dropdown-user").click()
       cy.getCy("layout-link-admin").click()
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
       cy.getCy("admin-sider-users").click()
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/users/list")
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/users/list")
 
       // Make the user created with createTestEventData an admin
       cy.getCy("admin-users-switch-is-admin-testuser").click()

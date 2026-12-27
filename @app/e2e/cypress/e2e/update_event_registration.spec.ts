@@ -13,7 +13,7 @@ context("Update event registration", () => {
     cy.get("@createEventDataResult").then(
       ({ event, registration, registrationSecret }: any) => {
         cy.visit(
-          Cypress.env("ROOT_URL") +
+          Cypress.expose("ROOT_URL") +
             `/update-registration/${registrationSecret.update_token}`
         )
         cy.getCy("eventregistrationform-input-firstname").should(
@@ -39,7 +39,7 @@ context("Update event registration", () => {
         cy.get(".ant-message").contains("Tiedot päivitetty")
         cy.url().should(
           "equal",
-          Cypress.env("ROOT_URL") + `/event/${event.slug}`
+          Cypress.expose("ROOT_URL") + `/event/${event.slug}`
         )
         cy.getCy("eventpage-signups-quota-0-table").should("contain", "Etunimi")
         cy.getCy("eventpage-signups-quota-0-table").should(
@@ -58,7 +58,7 @@ context("Update event registration", () => {
     cy.get("@createEventDataResult").then(
       ({ event, registrationSecret }: any) => {
         cy.visit(
-          Cypress.env("ROOT_URL") +
+          Cypress.expose("ROOT_URL") +
             `/update-registration/${registrationSecret.update_token}`
         )
 
@@ -71,7 +71,7 @@ context("Update event registration", () => {
         )
         cy.url().should(
           "equal",
-          Cypress.env("ROOT_URL") + `/event/${event.slug}`
+          Cypress.expose("ROOT_URL") + `/event/${event.slug}`
         )
       }
     )
@@ -85,12 +85,12 @@ context("Update event registration", () => {
     cy.get("@createEventDataResult").then(() => {
       // Invalid registration id
       cy.visit(
-        Cypress.env("ROOT_URL") +
+        Cypress.expose("ROOT_URL") +
           "/update-registration/73d3de4a-ece0-4d9b-a6d2-e796d95456b9"
       )
     })
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/")
   })
 })

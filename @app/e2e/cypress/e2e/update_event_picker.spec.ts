@@ -25,7 +25,7 @@ context("Update event picker", () => {
         existingUser: true,
       })
 
-      cy.visit(`${Cypress.env("ROOT_URL")}/admin/event/update/${event.id}`)
+      cy.visit(`${Cypress.expose("ROOT_URL")}/admin/event/update/${event.id}`)
 
       // Event time picker: opening it forces rc-picker to call `.weekday()`
       // on the Dayjs supplied as initialValues. If that throws, Cypress's

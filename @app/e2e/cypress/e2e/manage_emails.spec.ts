@@ -10,11 +10,11 @@ context("Manage emails", () => {
     // Action
     cy.getCy("layout-dropdown-user").click()
     cy.getCy("layout-link-settings").click()
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/settings/profile")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/settings/profile")
     cy.getCy("settingslayout-link-emails").click()
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/settings/emails")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/settings/emails")
   })
 
   it("can add an email, verify it, make it primary, and delete original email", () => {
@@ -39,12 +39,12 @@ context("Manage emails", () => {
     // Action: verify the email
     cy.serverCommand("getEmailSecrets", { email }).then((secrets) => {
       const { user_email_id, verification_token } = secrets
-      const url = `${Cypress.env("ROOT_URL")}/verify?id=${encodeURIComponent(
+      const url = `${Cypress.expose("ROOT_URL")}/verify?id=${encodeURIComponent(
         user_email_id
       )}&token=${encodeURIComponent(verification_token!)}`
       cy.visit(url)
       cy.contains("Sähköposti vahvistettu").should("exist")
-      cy.visit(Cypress.env("ROOT_URL") + "/settings/emails")
+      cy.visit(Cypress.expose("ROOT_URL") + "/settings/emails")
     })
 
     // Assertion
