@@ -32,6 +32,11 @@ const gridTemplateColumns = {
   xxl: "4, minmax(0, 1fr)",
 }
 
+// Events don't have to be translated to every language, so any single
+// translation can be missing from the name.
+const isHiddenEvent = (name: Record<string, string | null | undefined>) =>
+  Object.values(name).some((n) => n?.toLowerCase().includes("[hidden]"))
+
 const Home: NextPage = () => {
   const { t } = useTranslation("home")
   const { locale } = useRouter()
@@ -50,10 +55,10 @@ const Home: NextPage = () => {
     gridGap: 10,
   } as React.CSSProperties
   const signupsOpenEvents = data?.signupOpenEvents?.nodes.filter(
-    (event) => !(event.name["en"] as string).toLowerCase().includes("[hidden]")
+    (event) => !isHiddenEvent(event.name)
   )
   const signupsUpcomingEvents = data?.signupUpcomingEvents?.nodes.filter(
-    (event) => !(event.name["en"] as string).toLowerCase().includes("[hidden]")
+    (event) => !isHiddenEvent(event.name)
   )
 
   function renderEvents(type: string) {

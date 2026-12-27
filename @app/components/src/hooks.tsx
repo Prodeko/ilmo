@@ -7,14 +7,20 @@ import {
 import { Col, Row } from "antd"
 import debounce from "lodash/debounce"
 import { useRouter } from "next/router"
-import useTranslation from "next-translate/useTranslation"
+import useNextTranslation from "next-translate/useTranslation"
 import { UseQueryState } from "urql"
 
 import { ErrorResult, FourOhFour, LoadingPadded, useBreakpoint } from "./"
 
 import type { LoadingProps } from "./"
 
-export { useTranslation }
+// next-translate v3 reads the active language from a global instead of React
+// context, so memoized components don't re-render when the locale changes.
+// Subscribing to the router makes every consumer update on a locale switch.
+export const useTranslation: typeof useNextTranslation = (defaultNS) => {
+  useRouter()
+  return useNextTranslation(defaultNS)
+}
 
 export function useQuerySlug() {
   const router = useRouter()
