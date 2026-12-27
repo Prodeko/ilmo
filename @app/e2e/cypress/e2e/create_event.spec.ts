@@ -25,10 +25,13 @@ context("Create event", () => {
 
       cy.getCy("layout-dropdown-user").click()
       cy.getCy("layout-link-admin").click()
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
       cy.getCy("admin-sider-events").click()
       cy.getCy("admin-sider-create-event").click()
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/create")
+      cy.url().should(
+        "equal",
+        Cypress.expose("ROOT_URL") + "/admin/event/create"
+      )
 
       cy.get(".ant-tabs-tab").as("tabs")
 
@@ -97,9 +100,13 @@ context("Create event", () => {
 
       cy.getCy("eventform-switch-save-as-draft").click()
 
-      cy.getCy("eventform-header-image-upload").attachFile("kitten.jpg", {
-        subjectType: "drag-n-drop",
-      })
+      cy.getCy("eventform-header-image-upload").selectFile(
+        "cypress/fixtures/kitten.jpg",
+        {
+          action: "drag-drop",
+          force: true,
+        }
+      )
       cy.get(".img-crop-modal button").contains("OK").click()
 
       // Quotas tab
@@ -174,9 +181,9 @@ context("Create event", () => {
       })
 
       // Assertion
-      cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
       cy.getCy("adminpage-events-open").should("contain", "Testitapahtuma")
-      cy.visit(Cypress.env("ROOT_URL"))
+      cy.visit(Cypress.expose("ROOT_URL"))
       cy.getCy("homepage-signup-open-events").should(
         "contain",
         "Testitapahtuma"
@@ -186,7 +193,7 @@ context("Create event", () => {
       cy.getCy("eventcard-is-highlighted").should("not.exist")
       cy.getCy(`eventcard-eventpage-link-${slug}`).click()
 
-      cy.url().should("equal", Cypress.env("ROOT_URL") + `/event/${slug}`)
+      cy.url().should("equal", Cypress.expose("ROOT_URL") + `/event/${slug}`)
 
       // Header image should be visible
       cy.getCy("eventpage-header-image").should("be.visible")

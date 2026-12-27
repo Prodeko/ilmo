@@ -8,7 +8,7 @@ context("CSRF protection", () => {
   it("displays CSRF error page when an incorrect token is provided in the request", () => {
     // Setup
     cy.serverCommand("createTestEventData").as("createEventDataResult")
-    cy.visit(Cypress.env("ROOT_URL"))
+    cy.visit(Cypress.expose("ROOT_URL"))
 
     // Action
     cy.get("@createEventDataResult").then(({ event }: any) => {

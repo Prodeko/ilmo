@@ -22,8 +22,6 @@
 
 /// <reference types="Cypress" />
 
-import "cypress-file-upload"
-
 type Chainable<Subject = any> = Cypress.Chainable<Subject>
 
 type User = {
@@ -122,7 +120,7 @@ function serverCommand(
 
 // The actual implementation of the 'serverCommand' function.
 function serverCommand(command: string, payload?: any): any {
-  const url = `${Cypress.env(
+  const url = `${Cypress.expose(
     "ROOT_URL"
   )}/cypressServerCommand?command=${encodeURIComponent(command)}${
     payload ? `&payload=${encodeURIComponent(JSON.stringify(payload))}` : ""
@@ -143,13 +141,13 @@ function login(payload?: {
 }) {
   return cy
     .request(
-      Cypress.env("ROOT_URL") +
+      Cypress.expose("ROOT_URL") +
         `/cypressServerCommand?command=login&payload=${encodeURIComponent(
           JSON.stringify(payload)
         )}`
     )
     .then(() => {
-      const root = Cypress.env("ROOT_URL")
+      const root = Cypress.expose("ROOT_URL")
       if (payload?.next) {
         cy.visit(`${root}/${payload.next}`)
       } else {

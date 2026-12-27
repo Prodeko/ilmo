@@ -20,7 +20,7 @@ context("Update event category", () => {
           existingUser: true,
         })
         cy.visit(
-          Cypress.env("ROOT_URL") +
+          Cypress.expose("ROOT_URL") +
             `/admin/event-category/update/${eventCategory.id}`
         )
 
@@ -59,7 +59,7 @@ context("Update event category", () => {
         // Assertion
         cy.url().should(
           "equal",
-          Cypress.env("ROOT_URL") + "/admin/event-category/list"
+          Cypress.expose("ROOT_URL") + "/admin/event-category/list"
         )
         cy.getCy("adminpage-eventcategories").should(
           "contain",
@@ -86,7 +86,7 @@ context("Update event category", () => {
         existingUser: true,
       })
       cy.visit(
-        Cypress.env("ROOT_URL") +
+        Cypress.expose("ROOT_URL") +
           `/admin/event-category/update/${eventCategory.id}`
       )
       cy.getCy("eventcategoryform-button-submit").click()
@@ -94,7 +94,7 @@ context("Update event category", () => {
       // Assertion
       cy.url().should(
         "equal",
-        Cypress.env("ROOT_URL") + "/admin/event-category/list"
+        Cypress.expose("ROOT_URL") + "/admin/event-category/list"
       )
     })
   })
@@ -115,12 +115,12 @@ context("Update event category", () => {
 
       // Invalid event category id
       cy.visit(
-        Cypress.env("ROOT_URL") +
+        Cypress.expose("ROOT_URL") +
           "/admin/event-category/update/6159575f-7c08-4370-80dd-031f18511669"
       )
     })
 
     // Assertion
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/")
   })
 })

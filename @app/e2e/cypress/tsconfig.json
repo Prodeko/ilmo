@@ -3,7 +3,7 @@
     "target": "es6",
     "lib": ["esnext", "dom"],
     "moduleResolution": "node",
-    "types": ["cypress", "cypress-file-upload"]
+    "types": ["cypress"]
   },
   "include": ["**/*.ts"]
 }

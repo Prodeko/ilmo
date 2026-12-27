@@ -14,12 +14,12 @@ context("Create organizations", () => {
     // Action
     cy.getCy("layout-dropdown-user").click()
     cy.getCy("layout-link-admin").click()
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
     cy.getCy("admin-sider-organizations").click()
     cy.getCy("admin-sider-create-organization").click()
     cy.url().should(
       "equal",
-      Cypress.env("ROOT_URL") + "/admin/organization/create"
+      Cypress.expose("ROOT_URL") + "/admin/organization/create"
     )
     cy.getCy("createorganization-input-name").type("Test Organization 2")
     cy.getCy("createorganization-slug-value").contains("test-organization-2")
@@ -28,7 +28,7 @@ context("Create organizations", () => {
     // Assertion
     cy.url().should(
       "equal",
-      Cypress.env("ROOT_URL") + "/admin/organization/test-organization-2"
+      Cypress.expose("ROOT_URL") + "/admin/organization/test-organization-2"
     )
   })
 
@@ -43,12 +43,12 @@ context("Create organizations", () => {
     // Action
     cy.getCy("layout-dropdown-user").click()
     cy.getCy("layout-link-admin").click()
-    cy.url().should("equal", Cypress.env("ROOT_URL") + "/admin/event/list")
+    cy.url().should("equal", Cypress.expose("ROOT_URL") + "/admin/event/list")
     cy.getCy("admin-sider-organizations").click()
     cy.getCy("admin-sider-create-organization").click()
     cy.url().should(
       "equal",
-      Cypress.env("ROOT_URL") + "/admin/organization/create"
+      Cypress.expose("ROOT_URL") + "/admin/organization/create"
     )
     cy.getCy("createorganization-input-name").type("Test Organization")
     cy.getCy("createorganization-slug-value").contains("test-organization")
