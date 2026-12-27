@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js v20 LTS
+- Node.js v24 LTS
 - pnpm 10 (`npm install -g pnpm`)
 - Docker (for db + redis services)
 - PostgreSQL with wal2json — the project ships a Docker image with wal2json

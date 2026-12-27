@@ -4,7 +4,7 @@ description: Sets up Node.js and pnpm with a cached store
 inputs:
   node-version:
     description: Node version to use with actions/setup-node
-    default: 20.x
+    default: 24.x
 
 runs:
   using: composite
