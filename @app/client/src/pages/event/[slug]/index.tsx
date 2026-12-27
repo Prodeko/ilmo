@@ -50,7 +50,7 @@ const EventPage: NextPage = () => {
   return (
     <SharedLayout query={query} title={title}>
       {loadingElement || (
-        <EventPageInner currentUser={query.data.currentUser} event={event} />
+        <EventPageInner currentUser={query.data?.currentUser} event={event} />
       )}
     </SharedLayout>
   )
